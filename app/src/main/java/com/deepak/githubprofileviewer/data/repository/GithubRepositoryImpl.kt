@@ -1,5 +1,6 @@
 package com.deepak.githubprofileviewer.data.repository
 
+import android.util.Log
 import com.deepak.githubprofileviewer.data.remote.GithubApiService
 import com.deepak.githubprofileviewer.data.toRepoDetails
 import com.deepak.githubprofileviewer.data.toUserInfo
@@ -12,11 +13,17 @@ import com.deepak.githubprofileviewer.model.UserInfo
  */
 class GithubRepositoryImpl(private val api: GithubApiService) : GithubRepository {
 
+    private val tag = GithubRepositoryImpl::class.java.simpleName
+
     override suspend fun getUserInfo(userId: String): UserInfo {
-        return api.getUser(userId).toUserInfo()
+        val userInfo = api.getUser(userId)
+        Log.d(tag, "User Info Response: $userInfo")
+        return userInfo.toUserInfo()
     }
 
     override suspend fun getUserRepos(userId: String): List<RepoDetails> {
-        return api.getUserRepos(userId).map { it.toRepoDetails() }
+        val repos = api.getUserRepos(userId)
+        Log.d(tag, "User Repos Response: $repos")
+        return repos.map { it.toRepoDetails() }
     }
 }

@@ -4,13 +4,17 @@ import com.deepak.githubprofileviewer.data.remote.GithubRepoDto
 import com.deepak.githubprofileviewer.data.remote.GithubUserDto
 import com.deepak.githubprofileviewer.model.RepoDetails
 import com.deepak.githubprofileviewer.model.UserInfo
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /**
  * Extension function to convert GithubUserDto to UserInfo
  * Handy converter
  */
 fun GithubUserDto.toUserInfo() = UserInfo(
-    name = name ?: "", avatarUrl = avatarUrl ?: ""
+    name = name ?: "",
+    avatarUrl = avatarUrl ?: ""
 )
 
 /**
