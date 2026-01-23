@@ -23,7 +23,7 @@ fun GithubUserDto.toUserInfo() = UserInfo(
  */
 fun GithubRepoDto.toRepoDetails() = RepoDetails(
     name = name ?: "",
-    description = description ?: "",
+    description = description ?: "Description not available.",
     language = language ?: "Not specified",
     updatedAt = updatedAt?.let { formatDate(it) } ?: "",
     stars = stargazersCount,

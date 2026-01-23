@@ -1,5 +1,6 @@
 package com.deepak.githubprofileviewer.ui
 
+import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -7,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,14 +43,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
+import com.deepak.githubprofileviewer.R
 import com.deepak.githubprofileviewer.data.remote.GithubApiService
 import com.deepak.githubprofileviewer.data.remote.GithubRepoDto
 import com.deepak.githubprofileviewer.data.remote.GithubUserDto
@@ -82,7 +91,7 @@ class MainActivity : ComponentActivity() {
 
     // Let the ViewModelProvider create the ViewModel
     private val githubViewModel: GithubViewModel by viewModels {
-        GithubViewModelFactory(GithubRepositoryImpl(githubApiService))
+        GithubViewModelFactory(GithubRepositoryImpl(githubApiService), application)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,12 +135,13 @@ class MainActivity : ComponentActivity() {
 fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) {
     var searchText by remember { mutableStateOf("") }
     val uiState = viewModel.uiState
+    val focusManager = LocalFocusManager.current
 
     Scaffold(topBar = {
         TopAppBar(
             title = {
                 Text(
-                    "Github Profile Viewer",
+                    text = stringResource(id = R.string.app_title),
                     color = Color.White
                 )
             },
@@ -147,6 +157,11 @@ fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) 
                 .background(Color(0xFFD4E2EE))
                 .padding(paddingValues)
                 .padding(16.dp)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus() // dismiss on tap outside
+                    })
+                }
         ) {
             // Search Bar
             Row(
@@ -155,15 +170,31 @@ fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) 
                 OutlinedTextField(
                     value = searchText,
                     onValueChange = { searchText = it },
-                    placeholder = { Text("Enter a Github user id") },
+                    placeholder = { Text(stringResource(id = R.string.search_placeholder)) },
                     modifier = Modifier.weight(1f),
-                    singleLine = true
+                    // Keyboard validations
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        imeAction = ImeAction.Search
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            if (searchText.isNotEmpty()) {
+                                viewModel.searchUser(searchText)
+                                focusManager.clearFocus()
+                            }
+                        }
+                    )
                 )
 
                 Spacer(modifier = Modifier.padding(8.dp))
 
                 OutlinedButton(
-                    onClick = { viewModel.searchUser(searchText) },
+                    onClick = {
+                        viewModel.searchUser(searchText)
+                        focusManager.clearFocus()
+                    },
+                    enabled = searchText.isNotEmpty(),
                     colors = ButtonDefaults.buttonColors(
                         contentColor = Color(0xFF0D47A1),
                         containerColor = Color(0xFF90CAF9)
@@ -176,7 +207,7 @@ fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) 
                     modifier = Modifier.height(56.dp)
                 ) {
                     Text(
-                        "SEARCH",
+                        text = stringResource(id = R.string.search_button_text),
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -288,7 +319,8 @@ fun PreviewOfGithubInfoSearchScreen() {
     // render the initial state of the screen.
     GithubInfoScreen(
         GithubViewModel(
-            GithubRepositoryImpl(fakeApiService)
+            GithubRepositoryImpl(fakeApiService),
+            Application()
         ),
         onRepoClick = {}
     )

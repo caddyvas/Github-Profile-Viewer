@@ -4,7 +4,7 @@ import com.deepak.githubprofileviewer.model.RepoDetails
 import com.deepak.githubprofileviewer.model.UserInfo
 
 /**
- * Class contains the UI state
+ * Class contains the UI state that is preserved across configuration changes
  * Works best with a single immutable state object.
  */
 data class GithubUiState(
