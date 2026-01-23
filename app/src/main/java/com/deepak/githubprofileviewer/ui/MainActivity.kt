@@ -43,6 +43,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import com.deepak.githubprofileviewer.data.remote.GithubApiService
 import com.deepak.githubprofileviewer.data.remote.GithubRepoDto
@@ -50,6 +53,7 @@ import com.deepak.githubprofileviewer.data.remote.GithubUserDto
 import com.deepak.githubprofileviewer.data.repository.GithubRepositoryImpl
 import com.deepak.githubprofileviewer.model.RepoDetails
 import com.deepak.githubprofileviewer.model.UserInfo
+import com.deepak.githubprofileviewer.ui.navigation.ScreenRoutes
 import com.deepak.githubprofileviewer.ui.theme.GithubProfileViewerTheme
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -86,7 +90,32 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GithubProfileViewerTheme {
-                GithubInfoScreen(githubViewModel)
+                val navController = rememberNavController()
+                NavHost(
+                    navController = navController,
+                    startDestination = ScreenRoutes.Profile.route
+                ) {
+                    composable(ScreenRoutes.Profile.route) {
+                        GithubInfoScreen(
+                            viewModel = githubViewModel,
+                            onRepoClick = { repoName ->
+                                navController.navigate(ScreenRoutes.RepoDetail.createRoute(repoName))
+                            }
+                        )
+                    }
+                    // get things ready for RepoDetailsScreen. Modern way of doing intent.getExtra(), intent.putExtra()
+                    composable(ScreenRoutes.RepoDetail.route) { backStackEntry ->
+                        val repoName = backStackEntry.arguments?.getString("repoName")
+                        val repo = githubViewModel.uiState.repos.find { it.name == repoName }
+                        if (repo != null) {
+                            RepoDetailScreen(
+                                repo = repo,
+                                totalForks = githubViewModel.uiState.totalForksCount,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -94,7 +123,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GithubInfoScreen(viewModel: GithubViewModel) {
+fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) {
     var searchText by remember { mutableStateOf("") }
     val uiState = viewModel.uiState
 
@@ -166,8 +195,9 @@ fun GithubInfoScreen(viewModel: GithubViewModel) {
                 )
             } else if (uiState.userInfo != null) {
                 UserInfoView(
-                    uiState.userInfo,
-                    uiState.repos
+                    userInfo = uiState.userInfo,
+                    repos = uiState.repos,
+                    onRepoClick = onRepoClick
                 ) // Show user Github info only when state is not null.
             }
         }
@@ -175,7 +205,11 @@ fun GithubInfoScreen(viewModel: GithubViewModel) {
 }
 
 @Composable
-fun UserInfoView(userInfo: UserInfo, repos: List<RepoDetails>) {
+fun UserInfoView(
+    userInfo: UserInfo,
+    repos: List<RepoDetails>,
+    onRepoClick: (String) -> Unit
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         AsyncImage(
             model = userInfo.avatarUrl,
@@ -200,12 +234,11 @@ fun UserInfoView(userInfo: UserInfo, repos: List<RepoDetails>) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(repos) { repoDetail ->
-                RepositoryItem(repoDetail, onClick = { /* TODO */ })
+                RepositoryItem(repoDetail, onClick = { onRepoClick(repoDetail.name) })
             }
         }
     }
 }
-
 
 /**
  * UI row Component for rendering an individual repository item in the lazy column.
@@ -256,6 +289,7 @@ fun PreviewOfGithubInfoSearchScreen() {
     GithubInfoScreen(
         GithubViewModel(
             GithubRepositoryImpl(fakeApiService)
-        )
+        ),
+        onRepoClick = {}
     )
 }

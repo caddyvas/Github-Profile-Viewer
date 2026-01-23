@@ -24,7 +24,24 @@ fun GithubUserDto.toUserInfo() = UserInfo(
 fun GithubRepoDto.toRepoDetails() = RepoDetails(
     name = name ?: "",
     description = description ?: "",
-    updatedAt = updatedAt ?: "",
+    language = language ?: "Not specified",
+    updatedAt = updatedAt?.let { formatDate(it) } ?: "",
     stars = stargazersCount,
-    forks = forksCount
+    watchersCount = watchersCount,
+    forks = forksCount,
+    openIssuesCount = openIssuesCount
 )
+
+/**
+ * Formats the date string to a more readable format.
+ * Format: MMM, DD YYYY Ex: Jan, 01 2025
+ */
+private fun formatDate(dateString: String): String {
+    return try {
+        val zonedDateTime = ZonedDateTime.parse(dateString)
+        val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        "Updated on ${zonedDateTime.format(formatter)}"
+    } catch (_: Exception) {
+        dateString // In case if parsing fails, return the original string
+    }
+}

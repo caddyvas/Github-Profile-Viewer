@@ -20,12 +20,17 @@ data class GithubUserDto(
 data class GithubRepoDto(
     val name: String?,
     val description: String?,
+    val language: String?,
     @SerializedName("updated_at")
     val updatedAt: String?,
     @SerializedName("stargazers_count")
     val stargazersCount: Int,
+    @SerializedName("watchers_count")
+    val watchersCount: Int,
     @SerializedName("forks_count")
-    val forksCount: Int
+    val forksCount: Int,
+    @SerializedName("open_issues_count")
+    val openIssuesCount: Int
 )
 
 interface GithubApiService {

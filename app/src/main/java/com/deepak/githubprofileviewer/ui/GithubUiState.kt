@@ -11,5 +11,6 @@ data class GithubUiState(
     val isLoading: Boolean = false,
     val userInfo: UserInfo? = null,
     val repos: List<RepoDetails> = emptyList(),
-    val error: String? = null
+    val error: String? = null,
+    val totalForksCount: Int = 0
 )
