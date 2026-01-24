@@ -1,0 +1,22 @@
+<resources>
+    <!-- MainScreen -->
+    <string name="app_name">GithubProfileViewer</string>
+    <string name="app_title">Github Profile Viewer</string>
+    <string name="search_placeholder">Enter a Github user id</string>
+    <string name="search_button_text">SEARCH</string>
+
+    <!-- Repo Detail Screen -->
+    <string name="language_label">Language: %s</string>
+    <string name="stars_label">Stars: %d</string>
+    <string name="watchers_label">Watchers: %d</string>
+    <string name="open_issues_label">Open Issues: %d</string>
+    <string name="total_forks_label">Total Forks Across All Repos: %d</string>
+
+    <!-- Error Messages -->
+    <string name="error_user_not_found">User not found. Please check the username and try again.</string>
+    <string name="error_internal_server">An unexpected server error occurred. Please try again later.</string>
+    <string name="error_bad_gateway">A server error occurred. Please try again later.</string>
+    <string name="error_service_unavailable">Service temporarily unavailable. Please try again later.</string>
+    <string name="error_unexpected">An unexpected error occurred</string>
+    <string name="error_user_id_empty">User ID cannot be empty or blank</string>
+</resources>
