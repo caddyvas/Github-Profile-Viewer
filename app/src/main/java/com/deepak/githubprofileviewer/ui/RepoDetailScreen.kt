@@ -11,17 +11,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.deepak.githubprofileviewer.R
 import com.deepak.githubprofileviewer.model.RepoDetails
 import com.deepak.githubprofileviewer.ui.theme.GithubProfileViewerTheme
@@ -57,29 +63,50 @@ fun RepoDetailScreen(repo: RepoDetails, totalForks: Int, onBack: () -> Unit) {
                 .padding(paddingValues)
                 .padding(16.dp)
         ) {
-            Text(
-                text = repo.description,
-                style = MaterialTheme.typography.bodyLarge,
-                color = Color.Black
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(text = stringResource(id = R.string.language_label, repo.language), style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = stringResource(id = R.string.stars_label, repo.stars), style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = stringResource(id = R.string.watchers_label, repo.watchersCount), style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = stringResource(id = R.string.open_issues_label, repo.openIssuesCount), style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = repo.updatedAt, style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(16.dp))
+            // use CompositionLocalProvider to provide a default style to whole UI page
+            CompositionLocalProvider(LocalContentColor provides Color.Black) {
+                ProvideTextStyle(value = TextStyle(fontSize = 16.sp)) {
+                    Text(
+                        text = repo.description,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(text = stringResource(id = R.string.language_label, repo.language))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(text = stringResource(id = R.string.stars_label, repo.stars))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(text = stringResource(id = R.string.watchers_label, repo.watchersCount))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(
+                            id = R.string.open_issues_label,
+                            repo.openIssuesCount
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(text = repo.updatedAt)
+                }
 
-            val starBadgeColor = if (totalForks > FORKS_THRESHOLD) Color(0xFFDC1D34) else Color.Black
-            Text(
-                text = stringResource(id = R.string.total_forks_label, totalForks),
-                style = MaterialTheme.typography.titleMedium,
-                color = starBadgeColor
-            )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                val starBadgeColor: Color
+                val starFontWeight: FontWeight
+
+                if (totalForks > FORKS_THRESHOLD) {
+                    starBadgeColor = Color(0xFFDC1D34)
+                    starFontWeight = FontWeight.Bold
+                } else {
+                    starBadgeColor = Color.Black
+                    starFontWeight = FontWeight.Normal
+                }
+
+                Text(
+                    text = stringResource(id = R.string.total_forks_label, totalForks),
+                    fontSize = 18.sp,
+                    color = starBadgeColor,
+                    fontWeight = starFontWeight
+                )
+            }
         }
     }
 }
@@ -88,7 +115,7 @@ fun RepoDetailScreen(repo: RepoDetails, totalForks: Int, onBack: () -> Unit) {
 @Composable
 fun PreviewOfRepoDetailScreen() {
     val repo = RepoDetails(
-        "My Great Repo",
+        "My Challenging Repo",
         "This is a test description.",
         "Updated on Jan 1, 2026",
         123,

@@ -31,6 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -57,8 +59,6 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import com.deepak.githubprofileviewer.R
 import com.deepak.githubprofileviewer.data.remote.GithubApiService
-import com.deepak.githubprofileviewer.data.remote.GithubRepoDto
-import com.deepak.githubprofileviewer.data.remote.GithubUserDto
 import com.deepak.githubprofileviewer.data.repository.GithubRepositoryImpl
 import com.deepak.githubprofileviewer.model.RepoDetails
 import com.deepak.githubprofileviewer.model.UserInfo
@@ -106,7 +106,8 @@ class MainActivity : ComponentActivity() {
                 ) {
                     composable(ScreenRoutes.Profile.route) {
                         GithubInfoScreen(
-                            viewModel = githubViewModel,
+                            uiState = githubViewModel.uiState,
+                            onSearch = { githubViewModel.searchUser(it) },
                             onRepoClick = { repoName ->
                                 navController.navigate(ScreenRoutes.RepoDetail.createRoute(repoName))
                             }
@@ -132,9 +133,12 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) {
+fun GithubInfoScreen(
+    uiState: GithubUiState,
+    onSearch: (String) -> Unit,
+    onRepoClick: (String) -> Unit
+) {
     var searchText by remember { mutableStateOf("") }
-    val uiState = viewModel.uiState
     val focusManager = LocalFocusManager.current
 
     Scaffold(topBar = {
@@ -171,7 +175,15 @@ fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) 
                     value = searchText,
                     onValueChange = { searchText = it },
                     placeholder = { Text(stringResource(id = R.string.search_placeholder)) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("SearchTextField"), // testTag for UI testing purpose
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.Black,
+                        unfocusedTextColor = Color.Black,
+                        unfocusedPlaceholderColor = Color.Gray,
+                        focusedPlaceholderColor = Color.Gray
+                    ),
                     // Keyboard validations
                     singleLine = true,
                     keyboardOptions = KeyboardOptions.Default.copy(
@@ -180,7 +192,7 @@ fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) 
                     keyboardActions = KeyboardActions(
                         onSearch = {
                             if (searchText.isNotEmpty()) {
-                                viewModel.searchUser(searchText)
+                                onSearch(searchText)
                                 focusManager.clearFocus()
                             }
                         }
@@ -191,13 +203,15 @@ fun GithubInfoScreen(viewModel: GithubViewModel, onRepoClick: (String) -> Unit) 
 
                 OutlinedButton(
                     onClick = {
-                        viewModel.searchUser(searchText)
+                        onSearch(searchText)
                         focusManager.clearFocus()
                     },
                     enabled = searchText.isNotEmpty(),
                     colors = ButtonDefaults.buttonColors(
                         contentColor = Color(0xFF0D47A1),
-                        containerColor = Color(0xFF90CAF9)
+                        containerColor = Color(0xFF90CAF9),
+                        disabledContentColor = Color.DarkGray,
+                        disabledContainerColor = Color.LightGray
                     ),
                     shape = RoundedCornerShape(4.dp),
                     border = BorderStroke(
@@ -254,6 +268,7 @@ fun UserInfoView(
 
         Text(
             text = userInfo.name,
+            color = Color.Black,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.titleMedium
         )
@@ -281,7 +296,11 @@ fun RepositoryItem(repoDetail: RepoDetails, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White,
+            contentColor = Color.Black
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -304,24 +323,17 @@ fun RepositoryItem(repoDetail: RepoDetails, onClick: () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 fun PreviewOfGithubInfoSearchScreen() {
-    // create a fake implementation of the GithubApiService to make Preview work.
-    val fakeApiService = object : GithubApiService {
-        override suspend fun getUser(userId: String): GithubUserDto {
-            // This dummy data will not be shown as the ViewModel's initial state is empty
-            return GithubUserDto("Test User", "")
-        }
-
-        override suspend fun getUserRepos(userId: String): List<GithubRepoDto> {
-            return emptyList()
-        }
-    }
-
-    // render the initial state of the screen.
-    GithubInfoScreen(
-        GithubViewModel(
-            GithubRepositoryImpl(fakeApiService),
-            Application()
+    val fakeUiState = GithubUiState(
+        userInfo = UserInfo(
+            name = "Test User",
+            avatarUrl = ""
         ),
-        onRepoClick = {}
+        repos = listOf(
+            RepoDetails("Repo 1", "Description 1", "", 0, 0, "", 0, 0),
+            RepoDetails("Repo 2", "Description 2", "", 0, 0, "", 0, 0)
+        )
     )
+    GithubProfileViewerTheme {
+        GithubInfoScreen(uiState = fakeUiState, onSearch = {}, onRepoClick = {})
+    }
 }
