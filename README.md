@@ -57,3 +57,8 @@ UI tests run on an Android device or emulator and verify the correct behavior of
 *   **Resource Management:** All user-facing strings are externalized into `strings.xml` for maintainability and localization.
 *   **Global Crash Handling:** An application-wide `UncaughtExceptionHandler` is implemented to easily handle and log unexpected crashes.
 *   **Clean Code:** Following Kotlin best practices, including the use of `companion object`s for constants and `CompositionLocalProvider` for consistent styling.
+
+## Screenshots of the application
+![image_alt](https://github.com/caddyvas/Github-Profile-Viewer/blob/c80bc8194155a41e146802c9855f7645c7293080/Screenshot_20260123_200024.png)
+![image_alt](https://github.com/caddyvas/Github-Profile-Viewer/blob/c80bc8194155a41e146802c9855f7645c7293080/Screenshot_20260123_200139.png)
+![image_alt](https://github.com/caddyvas/Github-Profile-Viewer/blob/c80bc8194155a41e146802c9855f7645c7293080/Screenshot_20260123_200155.png)
