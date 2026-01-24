@@ -60,5 +60,7 @@ UI tests run on an Android device or emulator and verify the correct behavior of
 
 ## Screenshots of the application
 ![image_alt](https://github.com/caddyvas/Github-Profile-Viewer/blob/c80bc8194155a41e146802c9855f7645c7293080/Screenshot_20260123_200024.png)
+
 ![image_alt](https://github.com/caddyvas/Github-Profile-Viewer/blob/c80bc8194155a41e146802c9855f7645c7293080/Screenshot_20260123_200139.png)
+
 ![image_alt](https://github.com/caddyvas/Github-Profile-Viewer/blob/c80bc8194155a41e146802c9855f7645c7293080/Screenshot_20260123_200155.png)
